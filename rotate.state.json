@@ -1,0 +1,15 @@
+{
+ "started": "2026-12-25 08:37:02",
+ "finished": [
+  "prompt_batch_020941",
+  "sd-batch"
+ ],
+ "rounds": 279,
+ "last": {
+  "id": "prompt_batch",
+  "time": "2026-12-25 15:23:33",
+  "rc": 0,
+  "finished": false,
+  "tail": "12-25 15:23:30 [2/2] artist_beni_shake_raiden_shogun__gen_torn_suits_bent_over ok=True seed=368195579 文件已验收 / 12-25 15:23:30 已验收 2/2，本次未选 1998"
+ }
+}

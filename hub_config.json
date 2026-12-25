@@ -1,0 +1,30 @@
+{
+  "host": "127.0.0.1",
+  "port": 11434,
+  "ollama_port": 11435,
+  "ollama_exe": "<DRIVE>\\Apps\\Ollama\\ollama.exe",
+  "ollama_models": "<WORKSPACE>\\ml\\ollama-models\\models",
+  "qwen4_base": "http://127.0.0.1:8118/v1",
+  "qwen4_health_url": "http://127.0.0.1:8118/health",
+  "qwen4_model": "qwen4-sc117",
+  "fallback_model": "qwen3:14b",
+  "qwen4_timeout_s": 300.0,
+  "ollama_timeout_s": 600.0,
+  "gpuslot": {
+    "enabled": true,
+    "home": "<WORKSPACE>\\agentworkplace3\\scheduler",
+    "module_dir": "<WORKSPACE>\\agentworkplace3\\scheduler",
+    "qwen4": {
+      "name": "modelhub:qwen4",
+      "vram_mib": 6500,
+      "ram_gb": 4.0,
+      "ignore_device_when_loaded": true,
+      "wait_timeout_s": 1800.0
+    },
+    "cpu": {
+      "enabled": true,
+      "name": "modelhub:ollama-cpu",
+      "timeout_s": 82.0
+    }
+  }
+}

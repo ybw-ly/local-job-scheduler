@@ -1,0 +1,245 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "gpuslot 本机资源调度总账。gpu_jobs=走租约闸门的作业（gated=true）；services=登记在册的常驻进程（gpu=true 与出图/模型相关）。",
+ "gpu_jobs": [
+  {
+   "id": "sd-batch",
+   "name": "暗精灵 SDXL 批量出图",
+   "kind": "direct",
+   "vram_mib": 10000,
+   "ram_gb": 10,
+   "gated": true,
+   "entry": "<WORKSPACE>\\agentworkplace1\\sd-batch\\run_with_slot.py",
+   "note": "diffusers 直出，绕开 ComfyUI"
+  },
+  {
+   "id": "prompt_batch",
+   "name": "ComfyUI 提示词批次",
+   "kind": "comfy-client",
+   "vram_mib": 12000,
+   "ram_gb": 14,
+   "gated": true,
+   "entry": "<WORKSPACE>\\ml\\work\\comfy-anime-20261214\\prompt_batch.py",
+   "note": "整批 Lease，走 ComfyUI 8188 队列"
+  },
+  {
+   "id": "rotate",
+   "name": "rotate 分片轮转调度器",
+   "kind": "scheduler",
+   "gated": true,
+   "entry": "<WORKSPACE>\\agentworkplace3\\scheduler\\rotate.py",
+   "note": "sd-batch / prompt_batch 交替分片"
+  }
+ ],
+ "services": [
+  {
+   "id": "comfyui",
+   "name": "ComfyUI",
+   "port": 8188,
+   "gpu": true,
+   "gated": false,
+   "note": "队列串行；客户端批次走 Lease"
+  },
+  {
+   "id": "prompt-ui",
+   "name": "提示词注入·出图任务",
+   "port": 8783,
+   "gpu": true,
+   "gated": false,
+   "note": "触发 prompt_batch（已 gated）"
+  },
+  {
+   "id": "seq-gui",
+   "name": "ComfyUI 序列工作台",
+   "port": 8781,
+   "gpu": true,
+   "gated": false,
+   "note": "8188 客户端"
+  },
+  {
+   "id": "video-console",
+   "name": "长视频合成控制台",
+   "port": 8790,
+   "gpu": true,
+   "gated": false,
+   "note": "8188 客户端"
+  },
+  {
+   "id": "video-draw",
+   "name": "参考视频抽卡",
+   "port": 8782,
+   "gpu": true,
+   "gated": false,
+   "note": "8188 客户端"
+  },
+  {
+   "id": "qwen4-video",
+   "name": "Qwen4 出片台",
+   "port": 8795,
+   "gpu": true,
+   "gated": false,
+   "note": "8188 客户端"
+  },
+  {
+   "id": "imgctl-console",
+   "name": "可控画图·一体化调度台",
+   "port": 8796,
+   "gpu": true,
+   "gated": false,
+   "note": "8188 客户端"
+  },
+  {
+   "id": "qwen4",
+   "name": "Qwen4 low 档 (basalt)",
+   "port": 8118,
+   "gpu": true,
+   "gated": false,
+   "note": "modelhub 的 GPU 后端，懒加载/空闲卸载"
+  },
+  {
+   "id": "modelhub",
+   "name": "modelhub 模型统一入口",
+   "port": 11434,
+   "gpu": false,
+   "gated": false,
+   "note": "Ollama 协议入口；qwen4 忙时自动降级 qwen3:14b(CPU)"
+  },
+  {
+   "id": "ollama-cpu",
+   "name": "Ollama 纯 CPU (11435)",
+   "port": 11435,
+   "gpu": false,
+   "gated": false,
+   "note": "modelhub 拉起；CUDA/Vulkan 已屏蔽"
+  },
+  {
+   "id": "model-library",
+   "name": "模型数字图书馆 3D 预览",
+   "port": 8808,
+   "gpu": false,
+   "gated": false,
+   "note": "<DRIVE>\\03-Assets\\模型数字图书馆\\tools\\serve.py --no-open；只读静态 + 3D 预览"
+  }
+ ],
+ "rotate": {
+  "note": "分片轮转的步骤（rotate.py 若在 registry 里找到 steps 就用它）",
+  "steps": [
+   {
+    "id": "sd-batch",
+    "limit": 5,
+    "free_comfy": true,
+    "done_marker": "没有待生成图片",
+    "cmd": [
+     "C:\\py\\python.exe",
+     "-I",
+     "-X",
+     "utf8",
+     "<WORKSPACE>\\agentworkplace1\\sd-batch\\run_with_slot.py",
+     "<WORKSPACE>\\agentworkplace1\\sd-batch\\config_fetish1000.json",
+     "--missing-only",
+     "--limit",
+     "{n}"
+    ]
+   },
+   {
+    "id": "prompt_batch",
+    "limit": 2,
+    "free_comfy": true,
+    "done_marker": "没有待做的 job",
+    "cmd": [
+     "C:\\py\\python.exe",
+     "-I",
+     "-X",
+     "utf8",
+     "<WORKSPACE>\\ml\\work\\comfy-anime-20261214\\prompt_batch.py",
+     "run",
+     "<WORKSPACE>\\ml\\work\\comfy-anime-20261214\\configs\\batch_042827.txt",
+     "--todo",
+     "{n}"
+    ]
+   },
+   {
+    "id": "prompt_batch_020941",
+    "limit": 2,
+    "free_comfy": true,
+    "done_marker": "没有待做的 job",
+    "cmd": [
+     "C:\\py\\python.exe",
+     "-I",
+     "-X",
+     "utf8",
+     "<WORKSPACE>\\ml\\work\\comfy-anime-20261214\\prompt_batch.py",
+     "run",
+     "<WORKSPACE>\\ml\\work\\comfy-anime-20261214\\configs\\batch_020941.txt",
+     "--todo",
+     "{n}"
+    ]
+   }
+  ]
+ },
+ "model_paths": [
+  {
+   "id": "modelhub",
+   "name": "modelhub 小模型统一入口",
+   "port": 11434,
+   "protocol": "Ollama /api/* + OpenAI /v1/*",
+   "gated": true,
+   "gpu_gate": "model=qwen4*/auto → gpuslot.try_acquire(modelhub:qwen4, 6500MiB/4GB) → 8118 Qwen4；拿不到租约立刻降级",
+   "cpu_gate": "其余 model → gpuslot CPU 单槽(modelhub:ollama-cpu) → 11435 Ollama",
+   "note": "站点/技能/听书/OpenCode/qwen4-video 统一走这里"
+  },
+  {
+   "id": "ollama-cpu",
+   "name": "Ollama 纯 CPU 后端",
+   "port": 11435,
+   "gated": true,
+   "note": "仅作 modelhub CPU 槽位后端；由 hub 按需拉起（CUDA/Vulkan 屏蔽）"
+  },
+  {
+   "id": "qwen4",
+   "name": "Qwen4-SC117 GPU 后端 (basalt)",
+   "port": 8118,
+   "gated": true,
+   "note": "modelhub 拿 gpuslot 租约后调用；直连入口收口到 11434/v1"
+  },
+  {
+   "id": "opencode-qwen4",
+   "name": "OpenCode qwen4 provider",
+   "config": "<HOME>\\.config\\opencode\\opencode.jsonc",
+   "route": "http://127.0.0.1:11434/v1",
+   "gated": true,
+   "note": "baseURL 已改（备份 .bak-20261224-modelhub-route）；运行中的旧会话需 reload/重开才读新配置"
+  },
+  {
+   "id": "qwen4-video",
+   "name": "Qwen4 出片台",
+   "port": 8795,
+   "route": "当前仍直连 8118（8795 进程未重启，改动需测试）",
+   "gated": false,
+   "note": "登记待收口：ensure_qwen/stop_qwen 依赖 8118/v1+/health 与 low.py，需交付轮改造并测试后再切 hub；当前进程未动"
+  },
+  {
+   "id": "cherry-studio",
+   "name": "Cherry Studio qwen4 provider",
+   "route": "当前仍直连 http://127.0.0.1:8118/v1",
+   "gated": false,
+   "note": "Cherry 运行中，未改其 SQLite/重启应用；在界面把 Qwen4 端点改成 http://127.0.0.1:11434/v1 后受闸门"
+  },
+  {
+   "id": "shiting-reader",
+   "name": "有声书阅读器翻译",
+   "route": "http://127.0.0.1:11434",
+   "gated": true,
+   "note": "走 modelhub CPU 槽；请求 qwen3-vl:8b-instruct 在 Ollama 无此 tag（既有问题，待对齐）"
+  },
+  {
+   "id": "lumina",
+   "name": "Lumina 27B",
+   "port": 31821,
+   "route": "未运行",
+   "gated": false,
+   "note": "本机未找到 <WORKSPACE>\\agentworkplace2\\Lumina 安装目录，登记备查"
+  }
+ ]
+}

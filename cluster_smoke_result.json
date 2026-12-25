@@ -1,0 +1,65 @@
+{
+ "ok": true,
+ "passed": 6,
+ "total": 6,
+ "time": "2026-12-24 09:17:21",
+ "sec": 131.5,
+ "cases": [
+  {
+   "case": "01-hub-gating",
+   "ok": true,
+   "detail": {
+    "enabled": true,
+    "home": "<WORKSPACE>\\agentworkplace3\\scheduler"
+   }
+  },
+  {
+   "case": "02-tags",
+   "ok": true,
+   "detail": {
+    "models": [
+     "gpt-oss:20b",
+     "qwen3-embedding:0.6b",
+     "qwen3-vl:8b",
+     "qwen3:14b",
+     "qwen4-sc117"
+    ]
+   }
+  },
+  {
+   "case": "03-ollama-translate",
+   "ok": true,
+   "detail": {
+    "resp": "你好世界，你今天怎么样？",
+    "sec": 62.3
+   }
+  },
+  {
+   "case": "04-openai-v1",
+   "ok": true,
+   "detail": {
+    "content": "pong",
+    "sec": 68.4
+   }
+  },
+  {
+   "case": "05-qwen4-or-fallback",
+   "ok": true,
+   "detail": {
+    "resp": "The cat is on the mat.\n猫在垫子上。",
+    "model": "qwen4-sc117",
+    "sec": 0.5,
+    "qwen4_ok_delta": 1,
+    "fallback_delta": 0,
+    "gate_denied_delta": 0
+   }
+  },
+  {
+   "case": "06-no-leftover-lease",
+   "ok": true,
+   "detail": {
+    "current": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+  "ok": true,
+  "passed": 9,
+  "total": 9,
+  "time": "2026-12-24 08:58:33",
+  "cases": [
+    {
+      "case": "01-hub-status-gating-enabled",
+      "ok": true,
+      "detail": {
+        "gating": {
+          "enabled": true,
+          "home": "<DRIVE>\\Cache\\Temp\\opencode\\modelsched_selftest_jurguv0l\\gpuslot",
+          "gpu_current": null,
+          "gpu_waiters": 0,
+          "cpu_current": null,
+          "cpu_waiters": 0
+        },
+        "port": 51698
+      }
+    },
+    {
+      "case": "02-idle-gpu-qwen4-gated-and-served",
+      "ok": true,
+      "detail": {
+        "lease_during_call": "modelhub:qwen4",
+        "released": true
+      }
+    },
+    {
+      "case": "03-gpu-busy-by-sd-batch-fallback-no-qwen4-call",
+      "ok": true,
+      "detail": {
+        "qwen4_calls_delta": 0,
+        "fallback_to": "MOCK-OLLAMA:qwen3:14b"
+      }
+    },
+    {
+      "case": "04-queued-waiter-respected-no-jump",
+      "ok": true,
+      "detail": {
+        "queued_waiter_respected": true
+      }
+    },
+    {
+      "case": "05-qwen4-already-loaded-reuses-without-vram-check",
+      "ok": true,
+      "detail": {
+        "loaded_model_ignore_device": true,
+        "lease": "modelhub:qwen4"
+      }
+    },
+    {
+      "case": "06-cpu-slot-serializes-ollama-requests",
+      "ok": true,
+      "detail": {
+        "max_concurrent_ollama": 1,
+        "elapsed_s": 1.08,
+        "two_requests_serialized": true
+      }
+    },
+    {
+      "case": "07-openai-v1-route-qwen4-vision-and-cpu",
+      "ok": true,
+      "detail": {
+        "v1_qwen4_vision_passthrough": true,
+        "v1_cpu_fallback_ok": true,
+        "v1_models": [
+          "qwen3:14b",
+          "qwen3-vl:8b",
+          "qwen4-sc117"
+        ]
+      }
+    },
+    {
+      "case": "08-stats-recorded",
+      "ok": true,
+      "detail": {
+        "stats": {
+          "total": 8,
+          "qwen4_ok": 3,
+          "fallback": 2,
+          "ollama": 3,
+          "errors": 0,
+          "qwen4_gate_denied": 2,
+          "cpu_gate_timeout": 0
+        },
+        "last": {
+          "kind": "ollama",
+          "model": "qwen3:14b",
+          "time": "08:58:31"
+        }
+      }
+    },
+    {
+      "case": "09-cpu-slot-wait-timeout",
+      "ok": true,
+      "detail": {
+        "cpu_timeout_check": "A True B False DT 0.41"
+      }
+    }
+  ],
+  "note": "隔离测试：临时端口/假Qwen4/假Ollama/临时gpuslot目录，未触碰现网 11434/11435/8118/state.json"
+}
